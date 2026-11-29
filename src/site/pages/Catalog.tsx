@@ -1,3 +1,4 @@
+import { marketPhoto } from '../adjame';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, errText, useApi } from '../core';
 import { Empty, GridSkeleton, Product, ProductCard, ShopTile, ShopCard } from '../ui';
@@ -94,7 +95,11 @@ export default function Catalog({ kind, arg, query }: { kind: string; arg?: stri
   return (
     <>
       <div className="crumbs"><a href="#/">Accueil</a><span>›</span>{cat?.parent ? <><a href={`#/rayon/${cat.parent.id}`}>{cat.parent.name}</a><span>›</span></> : null}<span>{kind === 'recherche' ? 'Recherche' : title}</span></div>
-      <h1 className="page-title">{title}</h1>
+      {kind === 'marche' && arg ? (
+        <div className="market-banner"><img src={marketPhoto(arg)} alt="" /><div className="scrim" /><div><span>Marché d’Adjamé</span><h1>{title}</h1></div></div>
+      ) : (
+        <h1 className="page-title">{title}</h1>
+      )}
 
       {kids.length > 0 && (
         <div className="chips" style={{ marginTop: 8 }}>

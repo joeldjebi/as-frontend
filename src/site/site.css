@@ -368,3 +368,32 @@ button.cell, a.cell { cursor: pointer; } button.cell:hover, a.cell:hover { backg
 .am-pin .am-hover { display: none; }
 .am-pin:hover .am-hover, .am-pin:focus .am-hover { display: flex; }
 .am-pin:not(.busy) .am-dot { width: 12px; height: 12px; flex-basis: 12px; border-width: 2px; }
+
+/* Photos réelles d'Adjamé */
+.hero2.photo { background: #0B3A2C; animation: none; }
+.hero-photos { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.hero-photos img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity 1.4s ease, transform 7s linear; }
+.hero-photos img.on { opacity: 1; transform: scale(1); }
+.hero-photos .scrim { position: absolute; inset: 0; background: rgba(6, 30, 22, .62); }
+.hero2.photo .hero2-show { z-index: 1; }
+
+.strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 1fr); gap: 10px; overflow-x: auto; scrollbar-width: none; margin-bottom: 12px; }
+.strip::-webkit-scrollbar { display: none; }
+.strip-item { position: relative; aspect-ratio: 4 / 3; border-radius: var(--r-lg); overflow: hidden; background: var(--fill); }
+.strip-item img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+.strip-item:hover img { transform: scale(1.05); }
+.strip-item span { position: absolute; left: 10px; bottom: 10px; background: rgba(0, 0, 0, .62); color: #fff; font-size: 13px; font-weight: 600; padding: 5px 10px; border-radius: 8px; }
+@media (max-width: 640px) { .strip { grid-auto-columns: 62%; } }
+
+.market-banner { position: relative; margin-top: 12px; border-radius: var(--r-xl); overflow: hidden; height: clamp(170px, 26vw, 280px); display: flex; align-items: flex-end; color: #fff; }
+.market-banner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.market-banner .scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, .45); }
+.market-banner > div:last-child { position: relative; padding: clamp(18px, 3vw, 30px); }
+.market-banner span { font-size: 13px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; opacity: .85; }
+.market-banner h1 { font-size: clamp(28px, 4vw, 42px); letter-spacing: -0.03em; }
+
+.credits { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 18px; }
+.credit { display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: var(--r-lg); background: var(--bg2); }
+.credit img { width: 72px; height: 54px; border-radius: 10px; object-fit: cover; flex: 0 0 72px; }
+.credit b { display: block; font-size: 14px; } .credit small { color: var(--muted); font-size: 12.5px; }
+@media (prefers-reduced-motion: reduce) { .hero-photos img { transition: none; transform: none; } }

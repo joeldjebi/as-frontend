@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { api, money, session, thumb, useApi, useStore } from '../core';
 import type { MapShop } from '../AdjameMap';
+import { HERO_PHOTOS, STRIP } from '../adjame';
 import { catIcon, GridSkeleton, Icon, Product, ProductCard, ShopCard, ShopTile, TINTS } from '../ui';
 
 export interface Category { id: string; name: string; icon: string | null; parentId: string | null; children?: Category[] }
@@ -67,6 +68,11 @@ export default function Home() {
       {h && h.markets.length > 0 && (
         <section className="section reveal">
           <div className="section-head"><h2>Promenez-vous dans Adjamé</h2></div>
+          <div className="strip">
+            {STRIP.map((p) => (
+              <a key={p.label} href={p.href} className="strip-item"><img src={p.src} alt={p.label} loading="lazy" /><span>{p.label}</span></a>
+            ))}
+          </div>
           <div className="mmap">
             <Suspense fallback={<div className="am-map skel" />}>
               <AdjameMap markets={h.markets} shops={h.mapShops ?? []} />
@@ -135,7 +141,8 @@ function Hero({ h, greeting }: { h: HomeData | null | undefined; greeting: strin
   const card = (k: number) => picks.length ? picks[(i + k) % picks.length] : null;
   const live = card(0);
   return (
-    <section className="hero2 wax">
+    <section className="hero2 photo">
+      <HeroPhotos />
       <div className="hero2-text">
         <div className="hero2-top">
           <span className="eyebrow">{greeting ?? 'Akwaba !'}</span>
@@ -225,3 +232,21 @@ function MarketPulse() {
 
 /** Vraie carte d'Adjamé (Leaflet chargé seulement quand la section s'affiche) */
 const AdjameMap = lazy(() => import('../AdjameMap'));
+
+/** Fond du héros : vraies photos d'Adjamé qui se succèdent en fondu, avec un léger zoom lent */
+function HeroPhotos() {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t = setInterval(() => setI((x) => (x + 1) % HERO_PHOTOS.length), 6000);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <div className="hero-photos" aria-hidden="true">
+      {HERO_PHOTOS.map((src, k) => (
+        <img key={src} src={src} alt="" className={k === i ? 'on' : ''} loading={k === 0 ? 'eager' : 'lazy'} />
+      ))}
+      <div className="scrim" />
+    </div>
+  );
+}
