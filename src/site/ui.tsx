@@ -67,7 +67,7 @@ export interface Product {
   /** Pastille du marché : dernières pièces, nouveau, ça part vite */
   badge?: 'LAST' | 'NEW' | 'HOT' | null;
 }
-export interface ShopCard { id: string; name: string; slug: string; type: string; market: string | null; logoUrl: string | null; storefrontUrl: string | null; productCount?: number; isOpen?: boolean; featured?: boolean }
+export interface ShopCard { id: string; name: string; slug: string; type: string; market: string | null; location?: string | null; logoUrl: string | null; storefrontUrl: string | null; productCount?: number; isOpen?: boolean; featured?: boolean }
 
 /** Carte produit : photo, prix sur verre, ajout rapide « + » */
 export function ProductCard({ p }: { p: Product }) {
@@ -98,13 +98,23 @@ export function ProductCard({ p }: { p: Product }) {
   );
 }
 
+/** Vitrine d'une boutique : devanture en photo, enseigne, emplacement dans le marché, ouverte ou fermée */
 export function ShopTile({ s }: { s: ShopCard }) {
+  const photo = s.storefrontUrl ?? s.logoUrl;
+  const where = [s.location, s.market].filter(Boolean).join(' · ');
   return (
-    <a className="scard" href={`#/boutique/${s.slug}`}>
-      {s.logoUrl || s.storefrontUrl ? <img src={thumb(s.logoUrl ?? s.storefrontUrl, 240)} alt="" loading="lazy" /> : <span className="ph" />}
-      <div style={{ minWidth: 0 }}>
-        <b>{s.name}</b>
-        <small>{[s.isOpen === false ? 'Fermée' : s.isOpen ? 'Ouverte' : null, s.type === 'GROSSISTE' ? 'Grossiste' : null, s.market, s.productCount != null ? `${s.productCount} produit${(s.productCount ?? 0) > 1 ? 's' : ''}` : null].filter(Boolean).join(' · ')}</small>
+    <a className="vitrine" href={`#/boutique/${s.slug}`}>
+      <div className="front">
+        {photo ? <img src={thumb(photo, 480)} alt="" loading="lazy" /> : <span className="ph wax" />}
+        {s.isOpen != null && <span className={`open-tag${s.isOpen ? ' on' : ''}`}><i />{s.isOpen ? 'Ouverte' : 'Fermée'}</span>}
+        <div className="sign">
+          {s.logoUrl && s.storefrontUrl && <img src={thumb(s.logoUrl, 240)} alt="" loading="lazy" />}
+          <b>{s.name}</b>
+        </div>
+      </div>
+      <div className="info">
+        <small>{where || (s.type === 'GROSSISTE' ? 'Grossiste à Adjamé' : 'Boutique à Adjamé')}</small>
+        <small className="muted">{[s.type === 'GROSSISTE' ? 'Grossiste' : null, s.productCount != null ? `${s.productCount} produit${s.productCount > 1 ? 's' : ''}` : null].filter(Boolean).join(' · ')}</small>
       </div>
     </a>
   );

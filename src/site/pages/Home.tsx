@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { api, money, session, thumb, useApi, useStore } from '../core';
+import type { MapShop } from '../AdjameMap';
 import { catIcon, GridSkeleton, Icon, Product, ProductCard, ShopCard, ShopTile, TINTS } from '../ui';
 
 export interface Category { id: string; name: string; icon: string | null; parentId: string | null; children?: Category[] }
@@ -7,6 +8,7 @@ interface HomeData {
   newProducts: Product[]; popularProducts: Product[]; cheapProducts: Product[]; wholesaleProducts: Product[];
   featuredShops: ShopCard[]; newShops: ShopCard[]; markets: { name: string; shops: number }[];
   categoryCounts: Record<string, number>; totals: { products: number; shops: number };
+  mapShops?: MapShop[];
 }
 
 /** Accueil de la boutique en ligne */
@@ -65,7 +67,16 @@ export default function Home() {
       {h && h.markets.length > 0 && (
         <section className="section reveal">
           <div className="section-head"><h2>Promenez-vous dans Adjamé</h2></div>
-          <MarketMap markets={h.markets} />
+          <div className="mmap">
+            <Suspense fallback={<div className="am-map skel" />}>
+              <AdjameMap markets={h.markets} shops={h.mapShops ?? []} />
+            </Suspense>
+            <div className="mm-list">
+              {h.markets.map((m) => (
+                <a key={m.name} className="chip" href={`#/marche/${encodeURIComponent(m.name)}`}>{m.name}<span className="muted">{m.shops}</span></a>
+              ))}
+            </div>
+          </div>
         </section>
       )}
 
@@ -212,54 +223,5 @@ function MarketPulse() {
   );
 }
 
-/** Carte illustrée des marchés d'Adjamé : chaque lieu avec ses boutiques, un point qui vit quand il y a du monde */
-const SPOTS: Record<string, [number, number]> = {
-  'Gare routière (Adjamé Nord)': [330, 58],
-  Williamsville: [128, 92],
-  '220 Logements': [478, 104],
-  'Black Market (Roxy)': [196, 186],
-  'Adjamé Mosquée': [334, 168],
-  'Forum des marchés': [300, 264],
-  'Marché Liberté': [480, 220],
-  'Marché Gouro': [232, 328],
-  'Marché de Bracodi': [394, 326],
-};
-
-function MarketMap({ markets }: { markets: { name: string; shops: number }[] }) {
-  // Tous les marchés d'Adjamé sur la carte ; ceux sans boutique encore restent en gris
-  const placed = Object.keys(SPOTS).map((name) => ({ name, shops: markets.find((m) => m.name === name)?.shops ?? 0 }));
-  const href = (n: string) => `#/marche/${encodeURIComponent(n)}`;
-  return (
-    <div className="mmap">
-      <svg viewBox="0 0 600 390" role="img" aria-label="Carte des marchés d’Adjamé">
-        <rect x="0" y="0" width="600" height="390" rx="24" className="mm-bg" />
-        {/* grands axes, en trait doux */}
-        <path d="M300 0 L292 390" className="mm-road big" />
-        <path d="M0 140 C160 150 420 130 600 160" className="mm-road big" />
-        <path d="M60 390 C140 280 200 230 300 214 C400 198 470 260 560 390" className="mm-road" />
-        <path d="M120 0 C150 120 170 250 150 390" className="mm-road" />
-        <path d="M470 0 C450 120 470 260 520 390" className="mm-road" />
-        <path d="M0 300 C200 290 400 300 600 280" className="mm-road" />
-        <text x="18" y="374" className="mm-hint">vers le Plateau</text>
-        <text x="582" y="26" className="mm-hint" textAnchor="end">vers Abobo</text>
-        {placed.map((m) => {
-          const [x, y] = SPOTS[m.name];
-          const busy = m.shops > 0;
-          return (
-            <a key={m.name} href={href(m.name)} className={`mm-spot${busy ? ' busy' : ''}`}>
-              {busy && <circle cx={x} cy={y} r="10" className="mm-pulse" />}
-              <circle cx={x} cy={y} r="9" className="mm-dot" />
-              <text x={x} y={y - 18} textAnchor="middle" className="mm-name">{m.name.replace(' (Adjamé Nord)', '')}</text>
-              <text x={x} y={y + 26} textAnchor="middle" className="mm-count">{busy ? `${m.shops} boutique${m.shops > 1 ? 's' : ''}` : 'Bientôt'}</text>
-            </a>
-          );
-        })}
-      </svg>
-      <div className="mm-list">
-        {markets.map((m) => (
-          <a key={m.name} className="chip" href={href(m.name)}>{m.name}<span className="muted">{m.shops}</span></a>
-        ))}
-      </div>
-    </div>
-  );
-}
+/** Vraie carte d'Adjamé (Leaflet chargé seulement quand la section s'affiche) */
+const AdjameMap = lazy(() => import('../AdjameMap'));

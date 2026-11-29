@@ -1,6 +1,5 @@
 import L from 'leaflet';
 import { useEffect, useRef } from 'react';
-import { isDark } from './core';
 
 /** Carte pour placer le point de livraison (clic ou position du téléphone) */
 export default function MapPicker({ value, onChange }: { value: { lat: number; lng: number } | null; onChange: (p: { lat: number; lng: number }) => void }) {
@@ -11,11 +10,8 @@ export default function MapPicker({ value, onChange }: { value: { lat: number; l
   useEffect(() => {
     if (!el.current || map.current) return;
     const m = L.map(el.current, { zoomControl: true, attributionControl: true }).setView(value ? [value.lat, value.lng] : [5.345, -4.02], value ? 16 : 12);
-    const dark = isDark();
-    L.tileLayer(dark ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png' : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: dark ? '© OpenStreetMap, © CARTO' : '© OpenStreetMap',
-    }).addTo(m);
+    // Carte toujours claire (OpenStreetMap) : rues et repères lisibles, sans clé d'accès, même en mode sombre
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m);
     m.on('click', (e: L.LeafletMouseEvent) => onChange({ lat: e.latlng.lat, lng: e.latlng.lng }));
     map.current = m;
     return () => { m.remove(); map.current = null; marker.current = null; };
