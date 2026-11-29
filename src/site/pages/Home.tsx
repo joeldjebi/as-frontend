@@ -165,7 +165,8 @@ function Hero({ h, greeting }: { h: HomeData | null | undefined; greeting: strin
           const p = card(k);
           return (
             <a key={k} className={`float f${k}`} href={p ? `#/produit/${p.id}` : '#/'} tabIndex={-1}>
-              {p ? <img key={p.id} src={thumb(p.photos[0], 480)} alt="" /> : <span className="ph" />}
+              {/* Le cadre n'apparaît qu'une fois la photo chargée (jamais de cadre vide) */}
+              {p && <img key={p.id} src={thumb(p.photos[0], 480)} alt="" onLoad={(e) => e.currentTarget.parentElement?.classList.add('ready')} />}
             </a>
           );
         })}
