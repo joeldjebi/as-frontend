@@ -160,7 +160,7 @@ function Hero({ h, greeting }: { h: HomeData | null | undefined; greeting: strin
           <div><b>{h?.markets.length ?? '–'}</b><span>marchés</span></div>
         </div>
       </div>
-      <div className="hero2-show" aria-hidden="true">
+      {picks.length > 0 && <div className="hero2-show" aria-hidden="true">
         {[2, 1, 0].map((k) => {
           const p = card(k);
           return (
@@ -175,7 +175,7 @@ function Hero({ h, greeting }: { h: HomeData | null | undefined; greeting: strin
             <div><b>{live.name}</b><small>{[live.shop?.name, money(live.price)].filter(Boolean).join(' · ')}</small></div>
           </div>
         )}
-      </div>
+      </div>}
     </section>
   );
 }
