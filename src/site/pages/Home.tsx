@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { money, session, thumb, useApi, useStore } from '../core';
+import { api, money, session, thumb, useApi, useStore } from '../core';
 import { catIcon, GridSkeleton, Icon, Product, ProductCard, ShopCard, ShopTile, TINTS } from '../ui';
 
 export interface Category { id: string; name: string; icon: string | null; parentId: string | null; children?: Category[] }
@@ -15,11 +15,11 @@ export default function Home() {
   const home = useApi<HomeData>('/products/home');
   const cats = useApi<Category[]>('/categories');
   const h = home.data;
-  const hour = new Date().getHours();
   useReveal();
   return (
     <>
-      <Hero h={h} greeting={user ? `${hour < 5 || hour >= 18 ? 'Bonsoir' : 'Bonjour'} ${user.name.split(' ')[0]}` : null} />
+      <Hero h={h} greeting={user ? `Akwaba, ${user.name.split(' ')[0]} !` : 'Akwaba !'} />
+      <MarketPulse />
 
       {cats.data && cats.data.length > 0 && (
         <section className="section reveal">
@@ -64,14 +64,8 @@ export default function Home() {
 
       {h && h.markets.length > 0 && (
         <section className="section reveal">
-          <div className="section-head"><h2>Les marchés d’Adjamé</h2></div>
-          <div className="markets">
-            {h.markets.map((m, i) => (
-              <a key={m.name} className={`market wax${i % 3 === 1 ? ' accent' : i % 3 === 2 ? ' teal' : ''}`} href={`#/marche/${encodeURIComponent(m.name)}`}>
-                <b>{m.name}</b><span>{m.shops} boutique{m.shops > 1 ? 's' : ''}</span>
-              </a>
-            ))}
-          </div>
+          <div className="section-head"><h2>Promenez-vous dans Adjamé</h2></div>
+          <MarketMap markets={h.markets} />
         </section>
       )}
 
@@ -132,9 +126,12 @@ function Hero({ h, greeting }: { h: HomeData | null | undefined; greeting: strin
   return (
     <section className="hero2 wax">
       <div className="hero2-text">
-        <span className="eyebrow">{greeting ?? 'Le marché d’Adjamé en ligne'}</span>
+        <div className="hero2-top">
+          <span className="eyebrow">{greeting ?? 'Akwaba !'}</span>
+          <span className={`mood${rhythm().open ? ' open' : ''}`}><span className="dot" />{rhythm().title}</span>
+        </div>
         <h1>Tout Adjamé,<br />livré chez vous.</h1>
-        <p>Des centaines de boutiques vérifiées, payées par Mobile Money et livrées par VITE partout à Abidjan.</p>
+        <p>{rhythm().text}</p>
         <div className="hero2-cta">
           <a className="btn light" href="#/rayons">Découvrir les rayons</a>
           <a className="btn ghost" href="#/boutiques">Voir les boutiques</a>
@@ -162,5 +159,107 @@ function Hero({ h, greeting }: { h: HomeData | null | undefined; greeting: strin
         )}
       </div>
     </section>
+  );
+}
+
+/** Rythme du marché selon l'heure d'Abidjan (GMT) */
+function rhythm() {
+  const hr = new Date().getUTCHours();
+  if (hr >= 5 && hr < 8) return { open: true, title: 'Le marché se réveille', text: 'Les boutiques déballent : vos commandes partent dès l’ouverture, livrées par VITE partout à Abidjan.' };
+  if (hr >= 8 && hr < 12) return { open: true, title: 'Le marché bat son plein', text: 'Des centaines de boutiques d’Adjamé, payées par Mobile Money et livrées chez vous par VITE.' };
+  if (hr >= 12 && hr < 14) return { open: true, title: 'Pause midi au marché', text: 'Les vendeurs restent là : commandez, votre colis est préparé et livré dans la journée.' };
+  if (hr >= 14 && hr < 18) return { open: true, title: 'Les allées sont animées', text: 'Téléphones, pagnes, chaussures, maison : tout Adjamé, livré chez vous par VITE.' };
+  if (hr >= 18 && hr < 20) return { open: true, title: 'Les boutiques ferment bientôt', text: 'Commandez maintenant : livraison ce soir si possible, sinon dès demain matin.' };
+  return { open: false, title: 'Le marché se repose', text: 'Commandez ce soir : les boutiques préparent votre colis dès l’ouverture, demain matin.' };
+}
+
+interface Activity { events: { kind: 'ORDERED' | 'DELIVERED'; commune: string | null; product: string | null; more: number; shop: string; at: string }[]; today: { orders: number; delivered: number } }
+
+const ago = (iso: string) => {
+  const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
+  return m < 1 ? 'à l’instant' : m < 60 ? `il y a ${m} min` : `il y a ${Math.round(m / 60)} h`;
+};
+
+/** « En ce moment à Adjamé » : vraies commandes récentes, rendues anonymes, qui défilent */
+function MarketPulse() {
+  const [a, setA] = useState<Activity | null>(null);
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const load = () => api<Activity>('/orders/activity').then(setA).catch(() => {});
+    load();
+    const t = setInterval(load, 45000);
+    return () => clearInterval(t);
+  }, []);
+  const lines = (a?.events ?? []).map((e) => {
+    const where = e.commune ? `à ${e.commune}` : 'à Abidjan';
+    const what = `${e.product ?? 'une commande'}${e.more ? ` et ${e.more} autre${e.more > 1 ? 's' : ''}` : ''}`;
+    return e.kind === 'DELIVERED' ? `${what} livré ${where} · ${e.shop} · ${ago(e.at)}` : `Quelqu’un ${where} vient de prendre ${what} chez ${e.shop} · ${ago(e.at)}`;
+  });
+  useEffect(() => {
+    if (lines.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t = setInterval(() => setI((x) => x + 1), 4500);
+    return () => clearInterval(t);
+  }, [lines.length]);
+  if (!lines.length) return null;
+  const line = lines[i % lines.length];
+  return (
+    <div className="pulse-bar" aria-live="polite">
+      <span className="live-dot" />
+      <b>En ce moment à Adjamé</b>
+      <span className="pulse-line" key={line}>{line}</span>
+      {a && a.today.orders > 1 && <span className="pulse-count">{a.today.orders} commandes aujourd’hui</span>}
+    </div>
+  );
+}
+
+/** Carte illustrée des marchés d'Adjamé : chaque lieu avec ses boutiques, un point qui vit quand il y a du monde */
+const SPOTS: Record<string, [number, number]> = {
+  'Gare routière (Adjamé Nord)': [330, 58],
+  Williamsville: [128, 92],
+  '220 Logements': [478, 104],
+  'Black Market (Roxy)': [196, 186],
+  'Adjamé Mosquée': [334, 168],
+  'Forum des marchés': [300, 264],
+  'Marché Liberté': [480, 220],
+  'Marché Gouro': [232, 328],
+  'Marché de Bracodi': [394, 326],
+};
+
+function MarketMap({ markets }: { markets: { name: string; shops: number }[] }) {
+  // Tous les marchés d'Adjamé sur la carte ; ceux sans boutique encore restent en gris
+  const placed = Object.keys(SPOTS).map((name) => ({ name, shops: markets.find((m) => m.name === name)?.shops ?? 0 }));
+  const href = (n: string) => `#/marche/${encodeURIComponent(n)}`;
+  return (
+    <div className="mmap">
+      <svg viewBox="0 0 600 390" role="img" aria-label="Carte des marchés d’Adjamé">
+        <rect x="0" y="0" width="600" height="390" rx="24" className="mm-bg" />
+        {/* grands axes, en trait doux */}
+        <path d="M300 0 L292 390" className="mm-road big" />
+        <path d="M0 140 C160 150 420 130 600 160" className="mm-road big" />
+        <path d="M60 390 C140 280 200 230 300 214 C400 198 470 260 560 390" className="mm-road" />
+        <path d="M120 0 C150 120 170 250 150 390" className="mm-road" />
+        <path d="M470 0 C450 120 470 260 520 390" className="mm-road" />
+        <path d="M0 300 C200 290 400 300 600 280" className="mm-road" />
+        <text x="18" y="374" className="mm-hint">vers le Plateau</text>
+        <text x="582" y="26" className="mm-hint" textAnchor="end">vers Abobo</text>
+        {placed.map((m) => {
+          const [x, y] = SPOTS[m.name];
+          const busy = m.shops > 0;
+          return (
+            <a key={m.name} href={href(m.name)} className={`mm-spot${busy ? ' busy' : ''}`}>
+              {busy && <circle cx={x} cy={y} r="10" className="mm-pulse" />}
+              <circle cx={x} cy={y} r="9" className="mm-dot" />
+              <text x={x} y={y - 18} textAnchor="middle" className="mm-name">{m.name.replace(' (Adjamé Nord)', '')}</text>
+              <text x={x} y={y + 26} textAnchor="middle" className="mm-count">{busy ? `${m.shops} boutique${m.shops > 1 ? 's' : ''}` : 'Bientôt'}</text>
+            </a>
+          );
+        })}
+      </svg>
+      <div className="mm-list">
+        {markets.map((m) => (
+          <a key={m.name} className="chip" href={href(m.name)}>{m.name}<span className="muted">{m.shops}</span></a>
+        ))}
+      </div>
+    </div>
   );
 }

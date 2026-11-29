@@ -21,7 +21,7 @@ export default function ProductPage({ id }: { id: string }) {
     if (p.variants.length && !v) return toast('Choisissez d’abord une option');
     if (!p.shop) return;
     addToCart({ productId: p.id, variantId: v?.id ?? null, name: p.name, variantLabel: v?.label ?? null, photo: p.photos[0] ?? null, price, shopId: p.shop.id, shopName: p.shop.name, qty, prepayPercent: p.prepayPercent ?? 100 });
-    if (andGo) go('/panier'); else toast('Ajouté au panier');
+    if (andGo) go('/panier'); else toast('C’est pour vous ! Ajouté au panier');
   };
 
   return (

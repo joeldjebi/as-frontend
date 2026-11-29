@@ -315,3 +315,38 @@ button.cell, a.cell { cursor: pointer; } button.cell:hover, a.cell:hover { backg
   .hero2, .hero2-show .float, .hero2-show .float img, .hero2-show .live, .hero2-show .live .dot { animation: none !important; }
   .reveal { opacity: 1; transform: none; transition: none; }
 }
+
+/* ---------- Vie du marché ---------- */
+.pill.hot { background: var(--ink); color: var(--bg); }
+.hero2-top { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.hero2 .mood { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 20px; background: rgba(0, 0, 0, .18); }
+.hero2 .mood .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, .6); }
+.hero2 .mood.open .dot { background: var(--accent); animation: pulse 1.6s ease-in-out infinite; }
+
+.pulse-bar { margin-top: 12px; display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: var(--r-lg); background: var(--bg2); font-size: 14px; overflow: hidden; white-space: nowrap; }
+.pulse-bar b { flex: 0 0 auto; font-weight: 600; }
+.pulse-bar .live-dot { flex: 0 0 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--primary); animation: pulse 1.6s ease-in-out infinite; }
+.pulse-line { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--ink2); animation: slide-up .45s ease both; }
+.pulse-count { flex: 0 0 auto; color: var(--muted); font-size: 13px; }
+@media (max-width: 640px) { .pulse-bar b, .pulse-count { display: none; } }
+
+.mmap { border-radius: var(--r-xl); background: var(--bg2); padding: 12px; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(220px, 1fr); gap: 14px; align-items: center; }
+.mmap svg { display: block; width: 100%; height: auto; max-height: 430px; }
+.mm-bg { fill: var(--card); }
+.mm-road { fill: none; stroke: var(--fill2); stroke-width: 6; stroke-linecap: round; }
+.mm-road.big { stroke-width: 12; }
+.mm-hint { font-size: 12px; fill: var(--muted); font-style: italic; }
+.mm-spot { cursor: pointer; }
+.mm-dot { fill: var(--muted); stroke: var(--card); stroke-width: 3; transition: r .2s ease; }
+.mm-spot.busy .mm-dot { fill: var(--primary); }
+.mm-spot:hover .mm-dot { r: 12; fill: var(--accent); }
+.mm-pulse { fill: var(--primary); opacity: .35; transform-box: fill-box; transform-origin: center; animation: mm-ping 2.4s ease-out infinite; }
+@keyframes mm-ping { from { transform: scale(1); opacity: .45; } to { transform: scale(3.2); opacity: 0; } }
+.mm-name { font-size: 14px; font-weight: 700; fill: var(--ink); paint-order: stroke; stroke: var(--card); stroke-width: 4px; }
+.mm-count { font-size: 12px; fill: var(--muted); paint-order: stroke; stroke: var(--card); stroke-width: 4px; }
+.mm-list { display: flex; flex-direction: column; gap: 6px; }
+.mm-list .chip { justify-content: space-between; height: 40px; border-radius: 12px; }
+.mm-list .chip span { margin-left: 8px; font-variant-numeric: tabular-nums; }
+@media (max-width: 860px) { .mmap { grid-template-columns: 1fr; } .mm-list { flex-direction: row; flex-wrap: wrap; } .mm-list .chip { height: 34px; border-radius: 17px; } }
+@media (max-width: 640px) { .mm-name { font-size: 17px; } .mm-count { font-size: 15px; } }
+@media (prefers-reduced-motion: reduce) { .mm-pulse, .pulse-bar .live-dot, .hero2 .mood.open .dot, .pulse-line { animation: none !important; } }

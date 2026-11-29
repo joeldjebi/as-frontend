@@ -64,6 +64,8 @@ export interface Product {
   hasWholesale: boolean; wholesalePrice: number | null; wholesaleMinQty: number | null; prepayPercent: number; categoryId: string;
   variants: { id: string; label: string; price: number | null; stock: number | null }[];
   shop?: { id: string; name: string; slug: string; type: string; market: string | null; logoUrl: string | null; isOpen: boolean };
+  /** Pastille du marché : dernières pièces, nouveau, ça part vite */
+  badge?: 'LAST' | 'NEW' | 'HOT' | null;
 }
 export interface ShopCard { id: string; name: string; slug: string; type: string; market: string | null; logoUrl: string | null; storefrontUrl: string | null; productCount?: number; isOpen?: boolean; featured?: boolean }
 
@@ -73,7 +75,7 @@ export function ProductCard({ p }: { p: Product }) {
     e.preventDefault();
     if (p.variants.length || !p.shop) { location.hash = `/produit/${p.id}`; return; }
     addToCart({ productId: p.id, variantId: null, name: p.name, variantLabel: null, photo: p.photos[0] ?? null, price: p.price, shopId: p.shop.id, shopName: p.shop.name, qty: 1, prepayPercent: p.prepayPercent ?? 100 });
-    toast('Ajouté au panier');
+    toast('C’est pour vous ! Ajouté au panier');
   };
   return (
     <a className="pcard" href={`#/produit/${p.id}`}>
@@ -81,6 +83,9 @@ export function ProductCard({ p }: { p: Product }) {
         {p.photos[0] && <img src={thumb(p.photos[0], 480)} alt="" loading="lazy" />}
         <div className="tags">
           {!p.inStock && <span className="pill light">Épuisé</span>}
+          {p.inStock && p.badge === 'LAST' && <span className="pill accent">Dernières pièces</span>}
+          {p.inStock && p.badge === 'NEW' && <span className="pill green">Nouveau</span>}
+          {p.inStock && p.badge === 'HOT' && <span className="pill hot">Ça part vite</span>}
           {p.hasWholesale && <span className="pill green">Gros</span>}
           {p.prepayPercent < 100 && <span className="pill accent">Acompte {p.prepayPercent} %</span>}
         </div>
@@ -99,7 +104,7 @@ export function ShopTile({ s }: { s: ShopCard }) {
       {s.logoUrl || s.storefrontUrl ? <img src={thumb(s.logoUrl ?? s.storefrontUrl, 240)} alt="" loading="lazy" /> : <span className="ph" />}
       <div style={{ minWidth: 0 }}>
         <b>{s.name}</b>
-        <small>{[s.type === 'GROSSISTE' ? 'Grossiste' : null, s.market, s.productCount != null ? `${s.productCount} produit${(s.productCount ?? 0) > 1 ? 's' : ''}` : null].filter(Boolean).join(' · ')}</small>
+        <small>{[s.isOpen === false ? 'Fermée' : s.isOpen ? 'Ouverte' : null, s.type === 'GROSSISTE' ? 'Grossiste' : null, s.market, s.productCount != null ? `${s.productCount} produit${(s.productCount ?? 0) > 1 ? 's' : ''}` : null].filter(Boolean).join(' · ')}</small>
       </div>
     </a>
   );
