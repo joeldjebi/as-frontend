@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { api, money, session, thumb, useApi, useStore } from '../core';
 import type { MapShop } from '../AdjameMap';
-import { HERO_PHOTOS, STRIP } from '../adjame';
+import { HERO_PHOTOS, PHOTOS, STRIP } from '../adjame';
 import { catIcon, GridSkeleton, Icon, Product, ProductCard, ShopCard, ShopTile, TINTS } from '../ui';
 
 export interface Category { id: string; name: string; icon: string | null; parentId: string | null; children?: Category[] }
@@ -101,10 +101,18 @@ export default function Home() {
       )}
 
       <section className="section reveal">
-        <div className="group on-bg" style={{ marginTop: 10 }}>
-          <div className="cell"><span className="ico" style={{ background: 'var(--primary)' }}><Icon name="moto" size={17} /></span><div className="grow">Livré par VITE<small>Une course par boutique, frais payés au livreur</small></div></div>
-          <div className="cell"><span className="ico" style={{ background: 'var(--accent)' }}><Icon name="card" size={17} /></span><div className="grow">Paiement Mobile Money<small>Le colis vous est remis une fois le paiement confirmé</small></div></div>
-          <div className="cell"><span className="ico" style={{ background: 'var(--teal)' }}><Icon name="shield" size={17} /></span><div className="grow">Boutiques vérifiées<small>Chaque vendeur est contrôlé par notre équipe</small></div></div>
+        <div className="section-head"><h2>Acheter à Adjamé, sans bouger</h2></div>
+        <div className="promise">
+          {[
+            { photo: PHOTOS.adjameMarket, icon: 'moto', tint: 'var(--primary)', title: 'Livré chez vous par VITE', text: 'Un livreur récupère votre colis à la boutique et vous l’apporte, partout à Abidjan. Vous suivez sa route en direct.' },
+            { photo: PHOTOS.epicesGouro, icon: 'card', tint: 'var(--accent)', title: 'Payez par Mobile Money', text: 'En entier ou avec un acompte selon la boutique : le reste se règle simplement à la livraison.' },
+            { photo: PHOTOS.etaleVendeuse, icon: 'shield', tint: 'var(--teal)', title: 'Des boutiques vérifiées', text: 'Chaque vendeur d’Adjamé est contrôlé par notre équipe avant d’ouvrir sa vitrine en ligne.' },
+          ].map((c) => (
+            <div key={c.title} className="promise-card">
+              <div className="promise-photo"><img src={c.photo} alt="" loading="lazy" /><span className="promise-ico" style={{ background: c.tint }}><Icon name={c.icon} size={20} /></span></div>
+              <div className="promise-body"><h3>{c.title}</h3><p>{c.text}</p></div>
+            </div>
+          ))}
         </div>
       </section>
     </>
