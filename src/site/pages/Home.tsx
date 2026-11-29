@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { api, money, session, thumb, useApi, useStore } from '../core';
 import type { MapShop } from '../AdjameMap';
-import { HERO_PHOTOS, PHOTOS, STRIP } from '../adjame';
+import { HERO_PHOTOS, STRIP } from '../adjame';
+import viteLogo from '../adjame/vite-logo.svg';
 import { catIcon, GridSkeleton, Icon, Product, ProductCard, ShopCard, ShopTile, TINTS } from '../ui';
 
 export interface Category { id: string; name: string; icon: string | null; parentId: string | null; children?: Category[] }
@@ -103,16 +104,44 @@ export default function Home() {
       <section className="section reveal">
         <div className="section-head"><h2>Acheter à Adjamé, sans bouger</h2></div>
         <div className="promise">
-          {[
-            { photo: PHOTOS.adjameMarket, icon: 'moto', tint: 'var(--primary)', title: 'Livré chez vous par VITE', text: 'Un livreur récupère votre colis à la boutique et vous l’apporte, partout à Abidjan. Vous suivez sa route en direct.' },
-            { photo: PHOTOS.epicesGouro, icon: 'card', tint: 'var(--accent)', title: 'Payez par Mobile Money', text: 'En entier ou avec un acompte selon la boutique : le reste se règle simplement à la livraison.' },
-            { photo: PHOTOS.etaleVendeuse, icon: 'shield', tint: 'var(--teal)', title: 'Des boutiques vérifiées', text: 'Chaque vendeur d’Adjamé est contrôlé par notre équipe avant d’ouvrir sa vitrine en ligne.' },
-          ].map((c) => (
-            <div key={c.title} className="promise-card">
-              <div className="promise-photo"><img src={c.photo} alt="" loading="lazy" /><span className="promise-ico" style={{ background: c.tint }}><Icon name={c.icon} size={20} /></span></div>
-              <div className="promise-body"><h3>{c.title}</h3><p>{c.text}</p></div>
+          <div className="promise-card">
+            <div className="pv pv-vite">
+              <div className="pv-brand"><img src={viteLogo} alt="" /><b>VITE</b><span>La livraison d’Abidjan</span></div>
+              <div className="pv-route"><span className="pv-stop">Boutique</span><span className="pv-line"><i className="pv-moto"><Icon name="moto" size={16} /></i></span><span className="pv-stop end">Chez vous</span></div>
             </div>
-          ))}
+            <div className="promise-body">
+              <h3>Livré par VITE</h3>
+              <ul><li>Le livreur récupère le colis à la boutique</li><li>Vous suivez sa route en direct</li><li>Partout à Abidjan</li></ul>
+            </div>
+          </div>
+          <div className="promise-card">
+            <div className="pv pv-pay">
+              <div className="pv-phone">
+                <span className="pv-ok"><Icon name="check" size={18} stroke={2.4} /></span>
+                <b>Paiement envoyé</b>
+                <span className="pv-amount">12 500 F</span>
+                <small>Référence reçue par SMS</small>
+              </div>
+            </div>
+            <div className="promise-body">
+              <h3>Payé par Mobile Money</h3>
+              <ul><li>En entier ou avec un acompte</li><li>Le reste se règle à la livraison</li><li>Paiement confirmé avant l’envoi</li></ul>
+              <div className="pv-methods"><span>PI-SPI</span><span>Orange Money</span><span>MTN MoMo</span><span>Moov Money</span><span>Wave</span></div>
+            </div>
+          </div>
+          <div className="promise-card">
+            <div className="pv pv-shop">
+              <div className="pv-vitrine">
+                <span className="pv-badge"><Icon name="shield" size={14} stroke={2.2} />Vérifiée</span>
+                <b>Konaté Mobile</b>
+                <small>Rangée 4, magasin 12 · Black Market</small>
+              </div>
+            </div>
+            <div className="promise-body">
+              <h3>Des boutiques vérifiées</h3>
+              <ul><li>Identité du vendeur contrôlée</li><li>Emplacement réel à Adjamé</li><li>Suspendue en cas d’abus</li></ul>
+            </div>
+          </div>
         </div>
       </section>
     </>
