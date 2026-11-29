@@ -413,3 +413,6 @@ button.cell, a.cell { cursor: pointer; } button.cell:hover, a.cell:hover { backg
 @media (max-width: 640px) { .hero2.photo .hero2-text { padding: 18px; border-radius: 20px; } }
 .hero2-show .float { opacity: 0; transition: opacity .5s ease; }
 .hero2-show .float.ready { opacity: 1; }
+
+/* Héros photo : textes toujours blancs, en mode clair comme en sombre (le fond est la photo et le panneau sombre) */
+.hero2.photo, .hero2.photo .hero2-text, .hero2.photo .eyebrow, .hero2.photo .mood, .hero2.photo .hero2-stats b, .hero2.photo .hero2-stats span, .hero2.photo .btn.ghost { color: #fff; }
