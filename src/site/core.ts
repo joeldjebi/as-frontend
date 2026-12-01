@@ -19,7 +19,7 @@ export const dateTime = (iso?: string) => (iso ? new Date(iso).toLocaleString('f
 export const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 // ---------- Petit magasin réactif ----------
-function store<T>(initial: T, key?: string) {
+export function store<T>(initial: T, key?: string) {
   let value: T = initial;
   if (key) {
     try { const raw = localStorage.getItem(key); if (raw) value = JSON.parse(raw); } catch { /* stockage indisponible */ }
@@ -93,6 +93,8 @@ export function useApi<T>(path: string | null, deps: unknown[] = []) {
 export interface CartItem {
   productId: string; variantId: string | null; name: string; variantLabel: string | null; photo: string | null;
   price: number; shopId: string; shopName: string; qty: number; prepayPercent: number;
+  /** Prix négocié (marchandage) : offre acceptée, prix d'origine et quantité maximale réservée */
+  dealId?: string | null; listPrice?: number | null; maxQty?: number | null;
 }
 export const cart = store<CartItem[]>([], 'as_site_cart');
 export const lineNow = (i: CartItem) => (i.prepayPercent >= 100 ? i.price * i.qty : Math.round((i.price * i.qty * i.prepayPercent) / 100));
@@ -101,14 +103,21 @@ export const cartTotals = (items: CartItem[]) => {
   const now = items.reduce((t, i) => t + lineNow(i), 0);
   return { total, now, later: total - now, count: items.reduce((t, i) => t + i.qty, 0) };
 };
+const capQty = (i: CartItem, qty: number) => (i.maxQty ? Math.min(qty, i.maxQty) : qty);
 export function addToCart(item: CartItem) {
   const items = [...cart.get()];
-  const found = items.find((i) => i.productId === item.productId && i.variantId === item.variantId);
-  if (found) found.qty += item.qty; else items.push(item);
+  const found = items.find((i) => i.productId === item.productId && i.variantId === item.variantId && (i.dealId ?? null) === (item.dealId ?? null));
+  if (found) found.qty = item.dealId ? capQty(found, item.qty) : found.qty + item.qty; else items.push({ ...item, qty: capQty(item, item.qty) });
   cart.set(items.map((i) => ({ ...i })));
 }
 export function setQty(item: CartItem, qty: number) {
-  cart.set(qty <= 0 ? cart.get().filter((i) => i !== item) : cart.get().map((i) => (i === item ? { ...i, qty } : i)));
+  cart.set(qty <= 0 ? cart.get().filter((i) => i !== item) : cart.get().map((i) => (i === item ? { ...i, qty: capQty(i, qty) } : i)));
+}
+/** Ligne au prix négocié devenue caduque : elle repasse au prix affiché (fusionnée avec une ligne identique) */
+export function dropDeal(item: CartItem) {
+  const rest = cart.get().filter((i) => i !== item);
+  cart.set(rest);
+  addToCart({ ...item, dealId: null, price: item.listPrice ?? item.price, listPrice: null, maxQty: null });
 }
 
 // ---------- Thème (partagé avec la vitrine) ----------

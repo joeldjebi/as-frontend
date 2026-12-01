@@ -16,6 +16,17 @@ export interface MyProduct {
   wholesalePrice: number | null; wholesaleMinQty: number | null; stock: number | null; variants: Variant[];
   status: 'ACTIVE' | 'INACTIVE' | 'REMOVED'; moderationNote: string | null; views: number; totalStock: number | null;
   prepayPercent: number | null; reports: number; createdAt: string;
+  /** Accepte les offres des clients (marchandage) */
+  negotiable?: boolean;
+}
+
+/** Offre d'un client sur un produit (/deals/shop) ; prix à l'unité */
+export interface ShopDeal {
+  id: string; productId: string; variantId: string | null; shopId: string; customerId: string;
+  productName: string; variantLabel: string | null; photo: string | null; qty: number;
+  listPrice: number; price: number; counterPrice: number | null; agreedPrice: number | null; note: string | null;
+  status: 'PENDING' | 'COUNTERED' | 'ACCEPTED' | 'REJECTED' | 'EXPIRED' | 'USED';
+  expiresAt: string; createdAt: string; updatedAt: string;
 }
 
 export const DAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];

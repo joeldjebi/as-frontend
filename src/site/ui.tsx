@@ -66,6 +66,8 @@ export interface Product {
   shop?: { id: string; name: string; slug: string; type: string; market: string | null; logoUrl: string | null; isOpen: boolean };
   /** Pastille du marché : dernières pièces, nouveau, ça part vite */
   badge?: 'LAST' | 'NEW' | 'HOT' | null;
+  /** La boutique accepte les offres (marchandage) */
+  negotiable?: boolean;
 }
 export interface ShopCard { id: string; name: string; slug: string; type: string; market: string | null; location?: string | null; logoUrl: string | null; storefrontUrl: string | null; productCount?: number; isOpen?: boolean; featured?: boolean }
 
@@ -87,6 +89,7 @@ export function ProductCard({ p }: { p: Product }) {
           {p.inStock && p.badge === 'NEW' && <span className="pill green">Nouveau</span>}
           {p.inStock && p.badge === 'HOT' && <span className="pill hot">Ça part vite</span>}
           {p.hasWholesale && <span className="pill green">Gros</span>}
+          {p.negotiable && p.inStock && <span className="pill teal">Prix à débattre</span>}
           {p.prepayPercent < 100 && <span className="pill accent">Acompte {p.prepayPercent} %</span>}
         </div>
         <span className="price">{money(p.price)}</span>

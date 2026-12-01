@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { addToCart, go, money, requireAuth, thumb, toast, useApi } from '../core';
+import { DealPanel, loadDeals, ProposeModal } from '../deals';
 import { Empty, Icon, Product, Stepper } from '../ui';
 
 /** Fiche produit : galerie, options, quantité, acompte, boutique */
@@ -8,6 +9,8 @@ export default function ProductPage({ id }: { id: string }) {
   const [photo, setPhoto] = useState(0);
   const [variant, setVariant] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
+  const [proposing, setProposing] = useState(false);
+  useEffect(() => { loadDeals(); }, [id]);
   if (loading && !p) return <div className="product"><div className="skel" style={{ aspectRatio: '4 / 5', borderRadius: 28 }} /><div><div className="skel" style={{ height: 30, width: '70%' }} /><div className="skel" style={{ height: 24, width: '30%', marginTop: 16 }} /></div></div>;
   if (error || !p) return <Empty icon="info" title="Ce produit n’est plus en vitrine" text={error ?? undefined} action={<button className="btn" onClick={reload}>Réessayer</button>} />;
 
@@ -62,6 +65,7 @@ export default function ProductPage({ id }: { id: string }) {
             <button className="btn" style={{ flex: 1 }} disabled={out || !p.shop} onClick={() => add()}>{out ? 'Épuisé' : `Ajouter · ${money(price * qty)}`}</button>
           </div>
           <button className="btn tinted block" style={{ marginTop: 10 }} disabled={out || !p.shop} onClick={() => requireAuth('Connectez-vous pour commander', () => add(true))}>Acheter maintenant</button>
+          {p.negotiable && p.shop && !out && <DealPanel p={p} onPropose={() => requireAuth('Connectez-vous pour proposer votre prix', () => setProposing(true))} />}
 
           <div className="group on-bg" style={{ marginTop: 22 }}>
             <div className="cell"><span className="ico" style={{ background: 'var(--accent)' }}><Icon name="card" size={17} /></span><div className="grow">{p.prepayPercent >= 100 ? 'Payé en entier à la commande' : `Acompte de ${p.prepayPercent} % à la commande`}<small>{p.prepayPercent >= 100 ? 'Mobile Money ; colis remis une fois le paiement confirmé' : `${money(now)} en Mobile Money, ${money(price * qty - now)} à la livraison`}</small></div></div>
@@ -71,6 +75,7 @@ export default function ProductPage({ id }: { id: string }) {
           {p.description && <><h3 style={{ marginTop: 26, fontSize: 19 }}>Description</h3><p style={{ marginTop: 8, whiteSpace: 'pre-wrap', color: 'var(--ink2)' }}>{p.description}</p></>}
         </div>
       </div>
+      {proposing && <ProposeModal p={p} variantId={v?.id ?? null} qty={qty} onClose={() => setProposing(false)} />}
     </>
   );
 }

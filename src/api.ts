@@ -42,6 +42,8 @@ export interface AdminProduct {
   wholesalePrice: number | null; wholesaleMinQty: number | null; status: ProductStatus; moderationNote: string | null; moderatedBy: string | null;
   reports: number; reportsList: { at: string; by: string; reason: string }[]; views: number; totalStock: number | null; createdAt: string;
   variants: { id: string; label: string; price: number | null; stock: number | null }[];
+  /** La boutique accepte les offres des clients (marchandage) */
+  negotiable?: boolean;
 }
 export interface ResellerRow {
   id: string; name: string; phone: string; resellerStatus: ResellerStatus; idPhotoLink: string | null;

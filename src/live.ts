@@ -10,9 +10,12 @@ import { io, Socket } from 'socket.io-client';
 export interface Notice { title: string; body: string }
 export interface OrderChanged { id: string; number: string; status: string; deliveryStatus: string | null; notice: Notice | null }
 export interface OrderOffers { id: string; number: string; notice: Notice | null }
+/** Marchandage : une offre a changé (nouvelle, acceptée, contre-proposition, expirée…) */
+export interface DealChanged { id: string; status: string; productId: string; audience: 'customer' | 'shop'; shopId?: string; notice: Notice | null }
 interface Events {
   'order:changed': OrderChanged;
   'order:offers': OrderOffers;
+  'deal:changed': DealChanged;
   /** Reconnexion après une coupure : les écrans relisent leurs données (événements manqués) */
   resync: void;
 }
@@ -45,6 +48,7 @@ export function connectLive(base: string, token: string | null | undefined) {
   });
   s.on('order:changed', (p: OrderChanged) => dispatch('order:changed', p));
   s.on('order:offers', (p: OrderOffers) => dispatch('order:offers', p));
+  s.on('deal:changed', (p: DealChanged) => dispatch('deal:changed', p));
   socket = s;
 }
 
@@ -68,16 +72,23 @@ export function useOrdersRefresh(reload: () => void, filter?: (p: OrderChanged) 
   useLive('resync', () => reload());
 }
 
+/** Relit les offres de marchandage : à chaque changement et après une reconnexion */
+export function useDealsRefresh(reload: () => void, filter?: (p: DealChanged) => boolean) {
+  useLive('deal:changed', (p) => { if (!filter || filter(p)) reload(); });
+  useLive('resync', () => reload());
+}
+
 /** Prévient l'utilisateur à chaque `notice` reçu (bandeau dans la page + notification si l'onglet est caché) */
 /** Annonces d'un espace : `audience` = 'customer' (site client), 'shop' (espace boutique) ou 'admin' (équipe) */
-export function useNotices(audience: 'customer' | 'shop' | 'admin', show: (text: string) => void, link: (orderId: string) => void) {
-  const handle = (p: { id: string; audience?: string; notice: Notice | null }) => {
+export function useNotices(audience: 'customer' | 'shop' | 'admin', show: (text: string) => void, link: (orderId: string) => void, dealLink?: (dealId: string) => void) {
+  const handle = (open: (id: string) => void) => (p: { id: string; audience?: string; notice: Notice | null }) => {
     if (!p.notice || (p.audience && p.audience !== audience)) return;
     show(p.notice.body ? `${p.notice.title} · ${p.notice.body}` : p.notice.title);
-    browserNotify(p.notice, p.id, () => link(p.id));
+    browserNotify(p.notice, p.id, () => open(p.id));
   };
-  useLive('order:changed', handle);
-  useLive('order:offers', handle);
+  useLive('order:changed', handle(link));
+  useLive('order:offers', handle(link));
+  useLive('deal:changed', handle(dealLink ?? link));
 }
 
 // ---------- Notifications du navigateur ----------

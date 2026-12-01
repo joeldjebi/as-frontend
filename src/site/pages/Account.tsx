@@ -26,6 +26,7 @@ export default function Account() {
       <div className="gtitle">Achats</div>
       <div className="group on-bg">
         <a className="cell" href="#/commandes"><span className="ico" style={{ background: 'var(--primary)' }}><Icon name="bag" size={17} /></span><div className="grow">Mes commandes<small>Paiement et suivi de livraison</small></div><Icon name="chevron" size={16} /></a>
+        <a className="cell" href="#/offres"><span className="ico" style={{ background: 'var(--teal)' }}><Icon name="tag" size={17} /></span><div className="grow">Mes offres<small>Vos prix proposés aux boutiques, comme au marché</small></div><Icon name="chevron" size={16} /></a>
       </div>
       <div className="gtitle">Adresses de livraison</div>
       <div className="group on-bg">

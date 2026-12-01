@@ -28,7 +28,10 @@ export function Orders() {
   if (!token) return <Empty icon="user" title="Connectez-vous" text="Vos commandes apparaissent ici." action={<a className="btn" href="#/compte">Se connecter</a>} />;
   return (
     <>
-      <h1 className="page-title">Mes commandes</h1>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
+        <h1 className="page-title">Mes commandes</h1>
+        <a className="btn link" style={{ marginLeft: 'auto' }} href="#/offres">Mes offres</a>
+      </div>
       <NotifyHint />
       {error ? <Empty icon="info" title="On revient dans un instant" text={error} action={<button className="btn" onClick={reload}>Réessayer</button>} />
         : !data ? <div className="skel" style={{ height: 200, marginTop: 14 }} />

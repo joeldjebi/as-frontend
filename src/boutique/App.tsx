@@ -1,16 +1,17 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { api, API_URL, errText, getToken, setToken, User } from '../api';
-import { connectLive, useNotices, useOrdersRefresh } from '../live';
+import { connectLive, useDealsRefresh, useNotices, useOrdersRefresh } from '../live';
 import { useTheme } from '../theme';
 import { Avatar, BrandMark, Empty, Icon, NotifyButton, PhoneInput, Segmented, ToastProvider, useToast } from '../ui';
 import Dashboard from './Dashboard';
+import ShopDeals, { isPending } from './Deals';
 import ShopOrders from './Orders';
 import ShopProducts from './Products';
 import ShopSettings from './ShopSettings';
-import { MyShop } from './types';
+import { MyShop, ShopDeal } from './types';
 
-type Route = 'dashboard' | 'orders' | 'products' | 'shop';
-const HASH: Record<Route, string> = { dashboard: '', orders: 'commandes', products: 'produits', shop: 'boutique' };
+type Route = 'dashboard' | 'orders' | 'deals' | 'products' | 'shop';
+const HASH: Record<Route, string> = { dashboard: '', orders: 'commandes', deals: 'offres', products: 'produits', shop: 'boutique' };
 const fromHash = (): Route => (Object.entries(HASH).find(([, h]) => h && location.hash.startsWith(`#/${h}`))?.[0] as Route) ?? 'dashboard';
 export const goTo = (r: Route) => { location.hash = `/${HASH[r]}`; };
 const SHOP_KEY = 'asb_shop';
@@ -73,6 +74,7 @@ function Shell({ me, onLogout }: { me: User; onLogout: () => void }) {
   const [shops, setShops] = useState<MyShop[] | null>(null);
   const [shopId, setShopId] = useState<string | null>(localStorage.getItem(SHOP_KEY));
   const [toConfirm, setToConfirm] = useState(0);
+  const [toAnswer, setToAnswer] = useState(0);
   const toast = useToast();
 
   // Temps réel : connexion pendant la session, fermée à la déconnexion
@@ -81,7 +83,8 @@ function Shell({ me, onLogout }: { me: User; onLogout: () => void }) {
     return () => connectLive(API_URL, null);
   }, [me.id]);
   useOrdersRefresh(() => window.dispatchEvent(new Event('orders:changed')));
-  useNotices('shop', (text) => toast(text, 5000), (id) => { location.hash = `/commandes/${id}`; });
+  useDealsRefresh(() => window.dispatchEvent(new Event('deals:changed')));
+  useNotices('shop', (text) => toast(text, 5000), (id) => { location.hash = `/commandes/${id}`; }, () => goTo('deals'));
 
   useEffect(() => {
     const on = () => setRoute(fromHash());
@@ -106,9 +109,20 @@ function Shell({ me, onLogout }: { me: User; onLogout: () => void }) {
     return () => { window.clearInterval(t); window.removeEventListener('orders:changed', load); };
   }, [shop]);
 
-  const nav: { r: Route; icon: string; label: string; count?: number }[] = [
+  // Pastille « Offres » : offres de clients en attente de réponse
+  useEffect(() => {
+    if (!shop || shop.status !== 'APPROVED') { setToAnswer(0); return; }
+    const load = () => api<ShopDeal[]>(`/deals/shop?shopId=${shop.id}`).then((d) => setToAnswer(d.filter(isPending).length)).catch(() => {});
+    load();
+    const t = window.setInterval(load, 60_000);
+    window.addEventListener('deals:changed', load);
+    return () => { window.clearInterval(t); window.removeEventListener('deals:changed', load); };
+  }, [shop]);
+
+  const nav: { r: Route; icon: string; label: string; count?: number; soft?: boolean }[] = [
     { r: 'dashboard', icon: 'overview', label: 'Tableau de bord' },
     { r: 'orders', icon: 'receipt', label: 'Commandes', count: toConfirm || undefined },
+    { r: 'deals', icon: 'tag', label: 'Offres', count: toAnswer || undefined, soft: true },
     { r: 'products', icon: 'box', label: 'Produits' },
     { r: 'shop', icon: 'building', label: 'Ma boutique' },
   ];
@@ -135,7 +149,7 @@ function Shell({ me, onLogout }: { me: User; onLogout: () => void }) {
           <button key={l.r} className={`nav-item${route === l.r ? ' active' : ''}`} onClick={() => goTo(l.r)} aria-current={route === l.r ? 'page' : undefined}>
             <Icon name={l.icon} size={17} />
             {l.label}
-            {l.count != null && <span className="count alert">{l.count}</span>}
+            {l.count != null && <span className={`count ${l.soft ? 'soft' : 'alert'}`}>{l.count}</span>}
           </button>
         ))}
         <div className="theme-switch" title="Apparence">
@@ -162,6 +176,7 @@ function Shell({ me, onLogout }: { me: User; onLogout: () => void }) {
             <>
               {route === 'dashboard' && <Dashboard shop={shop} />}
               {route === 'orders' && <ShopOrders shop={shop} />}
+              {route === 'deals' && <ShopDeals shop={shop} />}
               {route === 'products' && <ShopProducts shop={shop} />}
               {route === 'shop' && <ShopSettings shop={shop} onSaved={loadShops} />}
             </>

@@ -1,12 +1,14 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { api, API, authPrompt, cart, cartTotals, errText, go, refreshMe, session, setTheme, theme, thumb, toast, toasts, useRoute, User, useStore } from './core';
-import { connectLive, useNotices } from '../live';
+import { connectLive, useDealsRefresh, useNotices } from '../live';
+import { loadDeals } from './deals';
 import Account from './pages/Account';
 import Cart from './pages/Cart';
 import Catalog from './pages/Catalog';
 import Checkout from './pages/Checkout';
 import Home from './pages/Home';
 import Credits from './pages/Credits';
+import Offers from './pages/Offers';
 import { OrderDetail, Orders } from './pages/Orders';
 import ProductPage from './pages/Product';
 import { Departments, ShopPage, Shops } from './pages/Shops';
@@ -18,7 +20,10 @@ export default function App() {
   // Temps réel : suivi des commandes sans actualiser (connexion seulement si le client est connecté)
   const { token } = useStore(session);
   useEffect(() => { connectLive(API, token); }, [token]);
-  useNotices('customer', (text) => toast(text, 5000), (id) => go(`/commande/${id}`));
+  // Marchandage : les offres se relisent en direct (fiche produit, panier, « Mes offres »)
+  useEffect(() => { loadDeals(); }, [token]);
+  useDealsRefresh(() => { loadDeals(); });
+  useNotices('customer', (text) => toast(text, 5000), (id) => go(`/commande/${id}`), () => go('/offres'));
   const [a, b] = parts;
   let page;
   if (!a) page = <Home />;
@@ -32,6 +37,7 @@ export default function App() {
   else if (a === 'commande') page = <Checkout />;
   else if (a === 'commandes') page = <Orders />;
   else if (a === 'compte') page = <Account />;
+  else if (a === 'offres') page = <Offers />;
   else if (a === 'credits') page = <Credits />;
   else page = <Home />;
   return (
@@ -135,7 +141,7 @@ function TabBar({ active }: { active: string }) {
       {tab('#/rayons', 'grid', 'Rayons', active === 'rayons' || active === 'rayon')}
       {tab('#/boutiques', 'store', 'Boutiques', active === 'boutiques' || active === 'boutique')}
       {tab('#/panier', 'bag', 'Panier', active === 'panier', n)}
-      {tab('#/compte', 'user', 'Compte', ['compte', 'commandes', 'commande'].includes(active))}
+      {tab('#/compte', 'user', 'Compte', ['compte', 'commandes', 'commande', 'offres'].includes(active))}
     </nav>
   );
 }

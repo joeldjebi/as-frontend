@@ -49,7 +49,7 @@ export default function ShopProducts({ shop }: { shop: MyShop }) {
                       </div>
                     </td>
                     <td>{catName(p.categoryId)}</td>
-                    <td className="num">{formatMoney(p.price)}{p.prepayPercent != null && p.prepayPercent < 100 && <span className="sub">acompte {p.prepayPercent} %</span>}</td>
+                    <td className="num">{formatMoney(p.price)}{p.prepayPercent != null && p.prepayPercent < 100 && <span className="sub">acompte {p.prepayPercent} %</span>}{p.negotiable && <span className="sub">prix à débattre</span>}</td>
                     <td className="num">{p.totalStock == null ? '—' : p.totalStock <= 0 ? <Badge color="orange">Épuisé</Badge> : p.totalStock}</td>
                     <td className="num">{p.views}</td>
                     <td><Badge color={STATUS[p.status][1]}>{STATUS[p.status][0]}</Badge>{p.moderationNote && <span className="sub">{p.moderationNote}</span>}</td>
@@ -81,6 +81,7 @@ function ProductSheet({ shop, cats, product, onClose, onSaved }: { shop: MyShop;
   const [variants, setVariants] = useState<Variant[]>(p?.variants ?? []);
   const [prepay, setPrepay] = useState<string>(p?.prepayPercent == null ? 'shop' : String(p.prepayPercent));
   const [active, setActive] = useState(p ? p.status === 'ACTIVE' : true);
+  const [negotiable, setNegotiable] = useState(p?.negotiable ?? false);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -114,6 +115,7 @@ function ProductSheet({ shop, cats, product, onClose, onSaved }: { shop: MyShop;
       stock: track && !variants.length ? (int(stock) ?? 0) : null,
       variants: variants.filter((v) => v.label.trim()).map((v) => ({ ...(v.id ? { id: v.id } : {}), label: v.label.trim(), price: v.price, stock: track ? (v.stock ?? 0) : null })),
       prepayPercent: prepay === 'shop' ? null : Number(prepay),
+      negotiable,
       active,
     };
     setBusy(true);
@@ -204,6 +206,7 @@ function ProductSheet({ shop, cats, product, onClose, onSaved }: { shop: MyShop;
         <Field label="Stock"><div className="sw-row"><Switch checked={track} onChange={setTrack} label="Suivre le stock" /><span>Suivre le stock</span></div></Field>
         {track && !variants.length && <Field label="Quantité en stock"><input inputMode="numeric" value={stock} onChange={(e) => setStock(e.target.value)} placeholder="0" /></Field>}
       </div>
+      <Field label="Marchandage" hint="Les clients peuvent proposer leur prix (jusqu’à 50 % de moins) ; vous acceptez, refusez ou faites le vôtre, dans la page Offres."><div className="sw-row"><Switch checked={negotiable} onChange={setNegotiable} label="Accepte les offres" /><span>{negotiable ? 'Accepte les offres : « Prix à débattre »' : 'Prix fixe'}</span></div></Field>
       <Field label="Visibilité"><div className="sw-row"><Switch checked={active} onChange={setActive} label="En ligne" /><span>{active ? 'En ligne : visible par les clients' : 'Masqué'}</span></div></Field>
       {p && (
         <div className="li-actions">

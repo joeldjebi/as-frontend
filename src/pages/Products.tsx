@@ -72,7 +72,7 @@ function ProductSheet({ p, me, onClose, onChanged }: { p: AdminProduct; me: User
     <Sheet title="Produit" onClose={onClose} actions={<Badge color={PRODUCT_STATUS[p.status][1]}>{PRODUCT_STATUS[p.status][0]}</Badge>}>
       <div>
         <div style={{ fontSize: 20, fontWeight: 700 }}>{p.name}</div>
-        <div className="muted">{p.shopName} · {formatMoney(p.price)}{p.wholesalePrice != null ? ` · gros ${formatMoney(p.wholesalePrice)} dès ${p.wholesaleMinQty}` : ''}</div>
+        <div className="muted">{p.shopName} · {formatMoney(p.price)}{p.wholesalePrice != null ? ` · gros ${formatMoney(p.wholesalePrice)} dès ${p.wholesaleMinQty}` : ''}{p.negotiable ? ' · Accepte les offres' : ''}</div>
       </div>
       {mod && p.status !== 'REMOVED' && (
         <div className="li-actions">

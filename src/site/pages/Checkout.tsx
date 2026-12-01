@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, cart, errText, fold, go, money, refreshMe, session, toast, useStore } from '../core';
 import MapPicker from '../MapPicker';
+import { loadDeals } from '../deals';
 import { Empty, Icon, Modal } from '../ui';
 import { DeliveryOption, SPEEDS, Speed, Vehicle, VehicleInfo, vehicleHint, vehicleName } from '../delivery';
 
@@ -23,7 +24,7 @@ export default function Checkout() {
   const [busy, setBusy] = useState(false);
   const [vehicle, setVehicle] = useState<Vehicle>('MOTO');
   const [speed, setSpeed] = useState<Speed>('STANDARD');
-  const lines = items.map((i) => ({ productId: i.productId, variantId: i.variantId, qty: i.qty }));
+  const lines = items.map((i) => ({ productId: i.productId, variantId: i.variantId, qty: i.qty, ...(i.dealId ? { dealId: i.dealId } : {}) }));
   const addresses = user?.addresses ?? [];
 
   useEffect(() => { if (user) { setName((n) => n || user.name); setPhone((p) => p || user.phone.replace('+225', '')); setAddressId((a) => a ?? user.addresses[0]?.id ?? null); } }, [user]);
@@ -45,6 +46,7 @@ export default function Checkout() {
     try {
       const r = await api<{ orders: { id: string }[] }>('/orders', { method: 'POST', body: { items: lines, addressId, vehicleType: vehicle, speed, recipientName: name.trim(), recipientPhone: digits, ...(note.trim() ? { note: note.trim() } : {}) } });
       cart.set([]);
+      if (items.some((i) => i.dealId)) loadDeals();
       toast('Commande enregistrée');
       go(r.orders.length === 1 ? `/commande/${r.orders[0].id}` : '/commandes');
     } catch (e) {
